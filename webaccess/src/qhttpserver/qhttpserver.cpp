@@ -94,7 +94,12 @@ QHttpServer::~QHttpServer()
 
 bool QHttpServer::listen(const QHostAddress &address, quint16 port)
 {
-    Q_ASSERT(!m_tcpServer);
+    if (m_tcpServer)
+    {
+        m_tcpServer->close();
+        delete m_tcpServer;
+        m_tcpServer = nullptr;
+    }
     m_tcpServer = new CustomTcpServer(this);
 
     connect(m_tcpServer, SIGNAL(newRequest(QHttpRequest *, QHttpResponse *)), this,
@@ -133,6 +138,7 @@ void CustomTcpServer::incomingConnection(qintptr handle)
 {
     QTcpSocket *socket = new QTcpSocket(this);
     socket->setSocketDescriptor(handle);
+    socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 
     QHttpConnection *connection = new QHttpConnection(socket, this);
     connect(connection, SIGNAL(newRequest(QHttpRequest*, QHttpResponse*)),

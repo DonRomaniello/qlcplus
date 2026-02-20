@@ -237,9 +237,9 @@ void WebAccessBase::sendNotFound(QHttpResponse *resp) const
     if (resp == nullptr)
         return;
 
-    resp->writeHead(404);
     resp->setHeader("Content-Type", "text/plain");
     resp->setHeader("Content-Length", "14");
+    resp->writeHead(404);
     resp->end(QByteArray("404 Not found"));
 }
 

@@ -374,15 +374,14 @@ QHttpConnection *QHttpConnection::enableWebSocket()
     disconnect(m_socket, SIGNAL(readyRead()), this, SLOT(parseRequest()));
 
     m_websocketServer = new QWebSocketServer("QLC+WSServer", QWebSocketServer::NonSecureMode, this);
-    m_socket->disconnect();
-    //m_socket->setParent(m_websocketServer);
-    m_socket->rollbackTransaction();
-    m_websocketServer->handleConnection(m_socket);
-    m_socket = nullptr;
-    //emit m_socket->readyRead();
 
     connect(m_websocketServer, SIGNAL(newConnection()),
             this, SLOT(slotWebSocketNewConnection()));
+
+    m_socket->disconnect();
+    m_socket->rollbackTransaction();
+    m_websocketServer->handleConnection(m_socket);
+    m_socket = nullptr;
 
     return this;
 }
@@ -393,6 +392,8 @@ void QHttpConnection::slotWebSocketNewConnection()
     if (m_websocketServer->hasPendingConnections())
     {
         m_webSocket = m_websocketServer->nextPendingConnection();
+        if (m_webSocket == nullptr)
+            return;
 
         connect(m_webSocket, SIGNAL(textMessageReceived(const QString&)),
                 this, SLOT(slotWebSocketTextMessage(const QString&)));
